@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Center</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0b1020;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 430px;
+            padding: 30px;
+            background: #151d32;
+            border: 1px solid #293653;
+            border-radius: 18px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aab5ca;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            color: white;
+            background: #0d1426;
+            border: 1px solid #34415d;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #c4cce0;
+            font-size: 13px;
+            margin: 18px 0;
+        }
+
+        .consent input {
+            width: auto;
+            margin-top: 2px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #536dfe;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4058e8;
+        }
+
+        #status {
+            margin-top: 18px;
+            text-align: center;
+            color: #c4cce0;
+        }
+
+        .notice {
+            margin-top: 20px;
+            color: #8793aa;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <h1>SMS Center</h1>
+        <p class="subtitle">Envoi de SMS</p>
+
+        <form id="smsForm">
+            <label for="phone">Numéro du destinataire</label>
+            <input
+                type="tel"
+                id="phone"
+                placeholder="+33612345678"
+                pattern="\+33[1-9][0-9]{8}"
+                required
+            >
+
+            <label for="message">Ton message</label>
+            <textarea
+                id="message"
+                maxlength="500"
+                placeholder="Écris ton message..."
+                required
+            ></textarea>
+
+            <label class="consent">
+                <input type="checkbox" id="consent" required>
+                Le destinataire a accepté de recevoir ce SMS.
+            </label>
+
+            <button type="submit">Envoyer le SMS</button>
+        </form>
+
+        <p id="status"></p>
+
+        <p class="notice">
+            Utilise ce service uniquement pour envoyer des messages
+            autorisés à des destinataires consentants.
+        </p>
+    </main>
+
+    <script>
+        const form = document.getElementById("smsForm");
+        const status = document.getElementById("status");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const phone = document.getElementById("phone").value.trim();
+            const message = document.getElementById("message").value.trim();
+            const consent = document.getElementById("consent").checked;
+
+            if (!consent) {
+                status.textContent = "Le consentement est obligatoire.";
+                return;
+            }
+
+            status.textContent = "Envoi en cours...";
+
+            try {
+                const response = await fetch("/api/send", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ phone, message, consent })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Erreur lors de l'envoi.");
+                }
+
+                status.textContent = "Demande d'envoi acceptée.";
+                form.reset();
+
+            } catch (error) {
+                status.textContent = error.message;
+            }
+        });
+    </script>
+</body>
+</html>
